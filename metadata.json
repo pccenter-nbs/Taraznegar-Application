@@ -1,0 +1,6 @@
+{
+  "name": "ترازنگار — نرم‌افزار حسابداری جامع",
+  "description": "نرم‌افزار حسابداری دوبل فارسی با دیتابیس SQL، جستجوی پیشرفته، خروجی اکسل، پشتیبان‌گیری رمزنگاری‌شده و بسته اجرایی ویندوز",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

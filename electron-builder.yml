@@ -1,0 +1,31 @@
+appId: com.taraznegar.accounting
+productName: TarazNegar Accounting
+copyright: Copyright © 2026 TarazNegar
+directories:
+  output: release-win
+files:
+  - dist/**/*
+  - server.ts
+  - src/server/**/*
+  - src/lib/**/*
+  - electron/main.cjs
+  - package.json
+asar: false
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  installerLanguages:
+    - fa_IR
+    - en_US
+  shortcutName: ترازنگار حسابداری
+portable:
+  artifactName: TarazNegar-Portable-${version}.exe
