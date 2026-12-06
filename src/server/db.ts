@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { DatabaseSync, backup } from 'node:sqlite';
+import { DatabaseSync } from 'node:sqlite';
 
 const DEFAULT_DATA_DIR = path.resolve(
   process.env.TARAZNEGAR_DATA_DIR || path.join(process.cwd(), 'data')
@@ -43,7 +43,10 @@ export async function createConsistentSnapshot(destPath: string): Promise<void> 
   if (!resolvedDest.startsWith(baseDir + path.sep)) {
     throw new Error('مسیر فایل پشتیبان نامعتبر است');
   }
-  await backup(db, resolvedDest);
+  if (fs.existsSync(resolvedDest)) {
+    fs.unlinkSync(resolvedDest);
+  }
+  db.prepare('VACUUM INTO ?').run(resolvedDest);
 }
 
 export function hashPassword(password: string, existingSalt?: string): { hash: string; salt: string } {

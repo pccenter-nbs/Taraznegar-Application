@@ -12,7 +12,7 @@ import { DatabaseSync as DatabaseSync2 } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { DatabaseSync, backup } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
 var DEFAULT_DATA_DIR = path.resolve(
   process.env.TARAZNEGAR_DATA_DIR || path.join(process.cwd(), "data")
 );
@@ -47,7 +47,10 @@ async function createConsistentSnapshot(destPath) {
   if (!resolvedDest.startsWith(baseDir + path.sep)) {
     throw new Error("\u0645\u0633\u06CC\u0631 \u0641\u0627\u06CC\u0644 \u067E\u0634\u062A\u06CC\u0628\u0627\u0646 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
   }
-  await backup(db, resolvedDest);
+  if (fs.existsSync(resolvedDest)) {
+    fs.unlinkSync(resolvedDest);
+  }
+  db.prepare("VACUUM INTO ?").run(resolvedDest);
 }
 function hashPassword(password, existingSalt) {
   const salt = existingSalt || crypto.randomBytes(16).toString("hex");
