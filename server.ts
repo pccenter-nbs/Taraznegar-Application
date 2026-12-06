@@ -20,7 +20,7 @@ import { getTodayJalali, normalizeJalaliDate, toEnglishDigits } from './src/lib/
 
 dotenv.config();
 
-const PORT = Number(process.env.PORT || 3000);
+const PORT = process.env.PORT !== undefined ? Number(process.env.PORT) : 3000;
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -1573,6 +1573,7 @@ async function startServer() {
     archive.pipe(res);
 
     const rootFiles = [
+      '.npmrc',
       'package.json',
       'tsconfig.json',
       'vite.config.ts',
@@ -1624,7 +1625,9 @@ async function startServer() {
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`TarazNegar Accounting Server running on http://localhost:${PORT}`);
+    const addr = httpServer.address();
+    const boundPort = typeof addr === 'object' && addr ? addr.port : PORT;
+    console.log(`TarazNegar Accounting Server running on http://localhost:${boundPort}`);
   });
 }
 

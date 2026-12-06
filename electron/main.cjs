@@ -5,8 +5,10 @@ const { app, BrowserWindow, Menu, dialog } = require('electron');
 
 let mainWindow = null;
 let serverProc = null;
+let activePort = null;
 
 function createWindow(port) {
+  activePort = port;
   Menu.setApplicationMenu(null);
   mainWindow = new BrowserWindow({
     width: 1440,
@@ -28,7 +30,6 @@ function createWindow(port) {
 
 function startBackendServer() {
   return new Promise((resolve, reject) => {
-    const port = process.env.PORT || '38420';
     const userDataDir = path.join(app.getPath('userData'), 'TarazNegarData');
     const rootDir = path.join(__dirname, '..');
     const bundledServer = path.join(rootDir, 'dist-server', 'server.mjs');
@@ -39,12 +40,13 @@ function startBackendServer() {
       : ['--import', 'tsx', tsServer];
 
     let stderrLog = '';
+    let resolved = false;
     serverProc = spawn(process.execPath, args, {
       cwd: rootDir,
       env: {
         ...process.env,
         NODE_ENV: 'production',
-        PORT: port,
+        PORT: process.env.PORT || '0',
         TARAZNEGAR_DATA_DIR: userDataDir,
         ELECTRON_RUN_AS_NODE: '1',
       },
@@ -53,8 +55,10 @@ function startBackendServer() {
 
     serverProc.stdout.on('data', (chunk) => {
       const msg = chunk.toString();
-      if (msg.includes('TarazNegar Accounting Server running')) {
-        resolve(port);
+      const match = msg.match(/http:\/\/localhost:(\d+)/);
+      if (match && !resolved) {
+        resolved = true;
+        resolve(match[1]);
       }
     });
 
@@ -64,13 +68,12 @@ function startBackendServer() {
     });
 
     serverProc.on('exit', (code) => {
-      if (code && code !== 0) {
+      if (!resolved && code && code !== 0) {
         reject(new Error(`Server exited with code ${code}: ${stderrLog}`));
       }
     });
 
     serverProc.on('error', reject);
-    setTimeout(() => resolve(port), 3000);
   });
 }
 
@@ -84,8 +87,8 @@ app.whenReady().then(async () => {
   }
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow(process.env.PORT || '38420');
+    if (BrowserWindow.getAllWindows().length === 0 && activePort) {
+      createWindow(activePort);
     }
   });
 });

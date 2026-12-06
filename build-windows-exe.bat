@@ -28,7 +28,7 @@ if errorlevel 1 (
 )
 
 echo [1/4] Installing project dependencies...
-call npm install
+call npm install --legacy-peer-deps
 if errorlevel 1 (
   echo [ERROR] npm install failed! Check your internet connection and try again.
   pause
@@ -36,8 +36,8 @@ if errorlevel 1 (
 )
 
 echo.
-echo [2/4] Installing Electron 35 and Electron Builder (may take a few minutes)...
-call npm install --no-save electron@^35.0.0 electron-builder@^25.1.8
+echo [2/4] Installing Electron 35 and Electron Builder (downloading ~110MB)...
+call npm install --no-save --legacy-peer-deps electron@^35.0.0 electron-builder@^25.1.8
 if errorlevel 1 (
   echo [ERROR] Failed to install electron / electron-builder.
   pause

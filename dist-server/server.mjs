@@ -617,7 +617,7 @@ function normalizeJalaliDate(input) {
 
 // server.ts
 dotenv.config();
-var PORT = Number(process.env.PORT || 3e3);
+var PORT = process.env.PORT !== void 0 ? Number(process.env.PORT) : 3e3;
 var SESSION_SECRET = process.env.SESSION_SECRET || crypto2.randomBytes(32).toString("hex");
 var TOKEN_TTL_MS = 24 * 60 * 60 * 1e3;
 function signToken(sub) {
@@ -1840,6 +1840,7 @@ async function startServer() {
     });
     archive.pipe(res);
     const rootFiles = [
+      ".npmrc",
       "package.json",
       "tsconfig.json",
       "vite.config.ts",
@@ -1886,7 +1887,9 @@ async function startServer() {
     });
   }
   httpServer.listen(PORT, "0.0.0.0", () => {
-    console.log(`TarazNegar Accounting Server running on http://localhost:${PORT}`);
+    const addr = httpServer.address();
+    const boundPort = typeof addr === "object" && addr ? addr.port : PORT;
+    console.log(`TarazNegar Accounting Server running on http://localhost:${boundPort}`);
   });
 }
 startServer().catch((err) => {

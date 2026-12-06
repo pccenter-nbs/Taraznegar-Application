@@ -29,7 +29,7 @@ if "%MODE%"=="2" goto build_exe
 :quick_install
 echo.
 echo [1/3] Installing runtime dependencies...
-call npm install --omit=dev
+call npm install --omit=dev --legacy-peer-deps
 if errorlevel 1 (
   echo [ERROR] npm install failed! Check internet connection.
   pause
@@ -38,11 +38,11 @@ if errorlevel 1 (
 
 if not exist dist (
   echo [2/3] Building frontend...
-  call npm install
+  call npm install --legacy-peer-deps
   call npm run build
 )
 if not exist dist-server\server.mjs (
-  call npm install
+  call npm install --legacy-peer-deps
   call npm run build:server
 )
 
