@@ -5,7 +5,6 @@ import crypto from 'node:crypto';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import dotenv from 'dotenv';
 import { ZipArchive } from 'archiver';
-import { createServer as createViteServer } from 'vite';
 import { DatabaseSync } from 'node:sqlite';
 import {
   getDb,
@@ -1591,7 +1590,7 @@ async function startServer() {
       }
     }
 
-    const dirs = ['src', 'electron', 'dist'];
+    const dirs = ['src', 'electron', 'dist', 'dist-server'];
     for (const dir of dirs) {
       const fullDir = path.resolve(rootDir, dir);
       if (fs.existsSync(fullDir)) {
@@ -1606,6 +1605,7 @@ async function startServer() {
   const httpServer = http.createServer(app);
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
         middlewareMode: true,

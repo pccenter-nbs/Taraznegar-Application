@@ -5,12 +5,12 @@ directories:
   output: release-win
 files:
   - dist/**/*
-  - server.ts
-  - src/server/**/*
-  - src/lib/**/*
+  - dist-server/**/*
   - electron/main.cjs
   - package.json
+  - "!node_modules/.cache/**/*"
 asar: false
+npmRebuild: false
 win:
   target:
     - target: nsis
@@ -23,9 +23,6 @@ nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   perMachine: false
-  installerLanguages:
-    - fa_IR
-    - en_US
-  shortcutName: ترازنگار حسابداری
+  shortcutName: TarazNegar Accounting
 portable:
   artifactName: TarazNegar-Portable-${version}.exe

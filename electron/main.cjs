@@ -1,6 +1,7 @@
+const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { app, BrowserWindow, Menu } = require('electron');
+const { app, BrowserWindow, Menu, dialog } = require('electron');
 
 let mainWindow = null;
 let serverProc = null;
@@ -29,10 +30,17 @@ function startBackendServer() {
   return new Promise((resolve, reject) => {
     const port = process.env.PORT || '38420';
     const userDataDir = path.join(app.getPath('userData'), 'TarazNegarData');
-    const serverEntry = path.join(__dirname, '..', 'server.ts');
+    const rootDir = path.join(__dirname, '..');
+    const bundledServer = path.join(rootDir, 'dist-server', 'server.mjs');
+    const tsServer = path.join(rootDir, 'server.ts');
 
-    serverProc = spawn(process.execPath, ['--import', 'tsx', serverEntry], {
-      cwd: path.join(__dirname, '..'),
+    const args = fs.existsSync(bundledServer)
+      ? [bundledServer]
+      : ['--import', 'tsx', tsServer];
+
+    let stderrLog = '';
+    serverProc = spawn(process.execPath, args, {
+      cwd: rootDir,
       env: {
         ...process.env,
         NODE_ENV: 'production',
@@ -51,21 +59,33 @@ function startBackendServer() {
     });
 
     serverProc.stderr.on('data', (chunk) => {
+      stderrLog += chunk.toString();
       console.error('[TarazNegar Server]', chunk.toString());
     });
 
+    serverProc.on('exit', (code) => {
+      if (code && code !== 0) {
+        reject(new Error(`Server exited with code ${code}: ${stderrLog}`));
+      }
+    });
+
     serverProc.on('error', reject);
-    setTimeout(() => resolve(port), 2500);
+    setTimeout(() => resolve(port), 3000);
   });
 }
 
 app.whenReady().then(async () => {
-  const port = await startBackendServer();
-  createWindow(port);
+  try {
+    const port = await startBackendServer();
+    createWindow(port);
+  } catch (err) {
+    dialog.showErrorBox('خطا در اجرای سرور حسابداری', String(err));
+    app.quit();
+  }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow(port);
+      createWindow(process.env.PORT || '38420');
     }
   });
 });
